@@ -1,1 +1,67 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الأصدقاء | Al-Asdiqa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-100">
+<header class="bg-white shadow sticky top-0 z-50">
+<div class="max-w-6xl mx-auto flex justify-between items-center p-3">
+<h1 class="text-2xl font-bold text-blue-600">الأصدقاء <span class="text-teal-500 text-sm">Al-Asdiqa</span></h1>
+<button onclick="toggleLang()" class="bg-blue-600 text-white px-3 py-1 rounded-full text-sm">عربي | EN</button>
+</div>
+<nav class="flex justify-around max-w-6xl mx-auto pb-2 text-gray-500">
+<button onclick="show('home')" class="font-bold text-blue-600">🏠 الرئيسية</button>
+<button onclick="show('chat')">💬 الشات</button>
+<button onclick="show('profile')">👤 بروفايلي</button>
+</nav>
+</header>
+<main class="max-w-6xl mx-auto p-3 pb-24">
+<section id="auth" class="bg-white rounded-2xl p-6 shadow max-w-md mx-auto mt-10">
+<h2 class="text-xl font-bold text-center mb-4">مرحباً بك في الأصدقاء</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني" class="w-full bg-gray-100 rounded-xl px-4 py-3 mb-3">
+<input id="password" type="password" placeholder="كلمة المرور" class="w-full bg-gray-100 rounded-xl px-4 py-3 mb-3">
+<button onclick="login()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">تسجيل الدخول / إنشاء حساب</button>
+<p id="authMsg" class="text-center text-sm text-green-600 mt-3"></p>
+</section>
+<section id="home" class="hidden">
+<div class="bg-white rounded-2xl p-4 shadow mb-4">
+<input id="postText" placeholder="بم تفكر؟ شارك شيئاً..." class="w-full bg-gray-100 rounded-full px-4 py-3">
+<button onclick="addPost()" class="mt-3 bg-blue-600 text-white px-6 py-2 rounded-full">نشر</button>
+</div>
+<div id="postsList"></div>
+</section>
+<section id="chat" class="hidden">
+<div class="bg-white rounded-2xl shadow p-4">
+<h3 class="font-bold mb-3">الشات - تجريبي</h3>
+<div id="messagesList" class="space-y-2 mb-3"></div>
+<div class="flex gap-2"><input id="msgText" placeholder="اكتب رسالة..." class="flex-1 bg-gray-100 rounded-full px-4 py-2"><button onclick="sendMsg()" class="bg-blue-600 text-white px-4 rounded-full">إرسال</button></div>
+</div>
+</section>
+<section id="profile" class="hidden"><div class="bg-white rounded-2xl shadow p-6 text-center"><img src="https://i.pravatar.cc/100?img=12" class="w-24 h-24 rounded-full mx-auto"><h2 class="font-bold text-xl mt-2">حسابي</h2><p id="userEmail" class="text-gray-500"></p></div></section>
+</main>
+<script>
+const SUPABASE_URL = "https://avwhlktidhydjqnttw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_uTkaqAjWlTqgM4Ho4Y1yVQ_vziYMUxU";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+async function login(){
+const email=document.getElementById('email').value;
+const password=document.getElementById('password').value;
+let {data,error} = await supabaseClient.auth.signUp({email,password});
+if(error){ let r = await supabaseClient.auth.signInWithPassword({email,password}); error=r.error; }
+if(error){ document.getElementById('authMsg').innerText = error.message; }
+else { document.getElementById('authMsg').innerText = "تم الدخول بنجاح!"; document.getElementById('userEmail').innerText=email; show('home'); loadPosts(); }
+}
+async function loadPosts(){ let {data} = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}); document.getElementById('postsList').innerHTML = (data||[]).map(p=>`<div class="bg-white rounded-2xl shadow p-4 mb-3"><p>${p.content}</p><p class="text-xs text-gray-400 mt-2">${new Date(p.created_at).toLocaleString('ar')}</p></div>`).join('') || '<p class="text-center text-gray-400">لسه مافي بوستات، كن أول واحد ينشر</p>'; }
+async function addPost(){ const content=document.getElementById('postText').value; if(!content) return; await supabaseClient.from('posts').insert([{content}]); document.getElementById('postText').value=''; loadPosts(); }
+async function sendMsg(){ const content=document.getElementById('msgText').value; if(!content) return; await supabaseClient.from('messages').insert([{content}]); document.getElementById('msgText').value=''; loadMsgs(); }
+async function loadMsgs(){ let {data} = await supabaseClient.from('messages').select('*').order('created_at',{ascending:false}).limit(20); document.getElementById('messagesList').innerHTML = (data||[]).map(m=>`<div class="bg-gray-100 p-2 rounded-xl w-fit">${m.content}</div>`).join(''); }
+function toggleLang(){let h=document.documentElement; h.dir = h.dir==='rtl' ? 'ltr' : 'rtl';}
+show('auth');
+</script>
+</body>
+</html>
