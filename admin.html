@@ -40,12 +40,29 @@
       font-weight: bold;
       cursor: pointer
     }
+    .pass-wrapper {
+      position: relative;
+    }
+    .pass-wrapper button {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: auto;
+      padding: 5px 10px;
+      background: transparent;
+      color: white;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
   <div class="card" id="loginBox">
     <h2 style="text-align:center">🔐 لوحة الأدمن</h2>
-    <input type="password" id="pass" placeholder="باسورد الأدمن">
+    <div class="pass-wrapper">
+      <input type="password" id="pass" placeholder="باسورد الأدمن">
+      <button id="show-pass" onclick="showPass()">عرض</button>
+    </div>
     <button onclick="login()">دخول</button>
     <p id="err" style="color:#f87171;text-align:center"></p>
   </div>
@@ -68,6 +85,17 @@
         document.getElementById('dash').style.display = 'block';
       } else {
         document.getElementById('err').innerText = 'الباسورد غلط';
+      }
+    }
+    function showPass() {
+      const pass = document.getElementById('pass');
+      const btn = document.getElementById('show-pass');
+      if (pass.type === 'password') {
+        pass.type = 'text';
+        btn.innerText = 'إخفاء';
+      } else {
+        pass.type = 'password';
+        btn.innerText = 'عرض';
       }
     }
   </script>
