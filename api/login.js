@@ -1,7 +1,11 @@
 export default function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
-  const { password } = req.body || {};
-  if (password === process.env.ADMIN_PASSWORD) {
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch { body = {}; }
+  }
+  const password = (body?.password || '').toString().trim();
+  if (password && password === process.env.ADMIN_PASSWORD) {
     return res.json({ ok: true });
   }
   return res.status(401).json({ ok: false });
